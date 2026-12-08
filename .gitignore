@@ -1,27 +1,12 @@
-cat > .gitignore <<'EOF'
-# Dependencies
 node_modules/
-
-# Environment secrets
 .env
 .env.*
 !.env.example
-
-# Build files
 dist/
 build/
-
-# Tests
 coverage/
-
-# Logs
 *.log
 npm-debug.log*
-
-# OS
 .DS_Store
-
-# Editors
 .vscode/
 .idea/
-EOF
