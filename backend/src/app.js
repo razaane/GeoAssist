@@ -7,6 +7,7 @@ const swaggerSpec = require("./config/swagger");
 const app = express();
 
 const authRoutes =require("./routes/authRoutes")
+const secteurRoutes = require("./routes/secteurRoutes");
 // Middlewares
 app.use(cors());
 app.use(express.json());
@@ -21,5 +22,7 @@ app.use(
 
 //login
 app.use("/api/auth",authRoutes)
+
+app.use("/api/secteurs", secteurRoutes);
 
 module.exports = app;
