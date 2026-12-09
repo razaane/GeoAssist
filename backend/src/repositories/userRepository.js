@@ -5,6 +5,5 @@ async function findByEmail(email){
 }
 
 module.exports= {
-    findByEmail,
-    
+    findByEmail 
 }
