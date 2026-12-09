@@ -3,6 +3,7 @@ require("dotenv").config();
 const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 const User = require("./models/User");
+const Secteur = require("./models/Secteur");
 
 async function seed() {
     try {
@@ -44,6 +45,33 @@ async function seed() {
                 { upsert: true }
             );
         }
+        const secteurs = [
+            {
+                code: "SEC01",
+                libelle: "Informatique",
+                actif: true
+            },
+            {
+                code: "SEC02",
+                libelle: "Électricité",
+                actif: true
+            },
+            {
+                code: "SEC03",
+                libelle: "Maintenance",
+                actif: false
+            }
+        ];
+
+        for (const secteur of secteurs) {
+            await Secteur.updateOne(
+                { code: secteur.code },
+                { $setOnInsert: secteur },
+                { upsert: true }
+            );
+        }
+
+        console.log("Secteurs seeded successfully");
 
         console.log("Users seeded successfully");
 
