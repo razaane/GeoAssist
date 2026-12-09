@@ -1,7 +1,7 @@
 const express = require("express")
 const authController = require("../controllers/authController")
 const router = express.Router()
-
+const { loginSchema } = require("../validators/authValidator");
 
 /**
  * @swagger
@@ -35,7 +35,7 @@ const router = express.Router()
  *       500:
  *         description: Erreur serveur
  */
-router.post("/login",authController.login)
+router.post("/login",validate(loginSchema),authController.login)
 
 module.exports=router
 
