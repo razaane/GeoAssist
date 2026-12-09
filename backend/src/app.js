@@ -3,15 +3,12 @@ const cors = require("cors");
 
 const app = express();
 
+const authRoutes =require("./routes/authRoutes")
 // Middlewares
 app.use(cors());
 app.use(express.json());
 
-// Test route
-app.get("/api/health", (req, res) => {
-  res.status(200).json({
-    message: "GeoAssist API is running",
-  });
-});
+//login
+app.use("/api/auth",authRoutes)
 
 module.exports = app;
