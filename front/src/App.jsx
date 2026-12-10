@@ -4,6 +4,7 @@ import Login from "./pages/auth/Login";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import ClientLayout from "./layouts/ClientLayout";
 import TechnicienLayout from "./layouts/TechnicienLayout";
+import Sites from "./pages/client/Sites";
 
 function App() {
     return (
@@ -18,6 +19,7 @@ function App() {
 
             <Route element={<ProtectedRoute role="client" />}>
                 <Route path="/client" element={<ClientLayout />} />
+                <Route path="sites" element={<Sites />} />
             </Route>
 
             <Route element={<ProtectedRoute role="technicien" />}>
