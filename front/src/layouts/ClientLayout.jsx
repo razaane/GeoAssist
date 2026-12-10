@@ -38,6 +38,9 @@ function ClientLayout() {
                     <NavLink to="/client/interventions">
                         Mes interventions
                     </NavLink>
+                    <NavLink to="/client/sites">
+                        Mes sites
+                    </NavLink>
 
                 </nav>
 
