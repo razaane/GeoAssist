@@ -1,0 +1,128 @@
+.sites-page {
+    padding: 24px;
+    background: #0b1120;
+    color: #f1f5f9;
+    min-height: 100vh;
+}
+
+.sites-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.sites-page h1,
+.sites-page h2,
+.sites-page h3 {
+    margin: 0;
+}
+
+.sites-page p {
+    color: #94a3b8;
+}
+
+.sites-page button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.sites-page button:hover {
+    background: #1d4ed8;
+}
+
+.sites-page button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.sites-map {
+    overflow: hidden;
+    border: 1px solid #22324a;
+    border-radius: 12px;
+    margin-bottom: 24px;
+}
+
+.sites-list {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(min(100%, 300px), 1fr)
+    );
+    gap: 16px;
+}
+
+.site-card,
+.site-form {
+    background: #111c30;
+    border: 1px solid #22324a;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.site-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.site-card span {
+    color: #60a5fa;
+    font-size: 14px;
+}
+
+.site-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.site-form input,
+.site-form select {
+    background: #0b1120;
+    border: 1px solid #22324a;
+    color: #f1f5f9;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.site-form input:focus,
+.site-form select:focus {
+    outline: 1px solid #3b82f6;
+}
+
+.site-form .leaflet-container {
+    border-radius: 8px;
+}
+
+.site-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.site-actions button[type="button"] {
+    background: #22324a;
+}
+
+.sites-page .site-error {
+    color: #f87171;
+}
+
+@media (max-width: 600px) {
+    .sites-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .sites-page {
+        padding: 16px;
+    }
+}
