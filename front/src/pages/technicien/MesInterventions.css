@@ -1,0 +1,143 @@
+.missions-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    color: #f1f5f9;
+}
+
+.missions-page h1,
+.missions-page h2 {
+    margin: 0;
+}
+
+.missions-page p {
+    color: #94a3b8;
+    line-height: 1.6;
+}
+
+.missions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.mission-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: #111c30;
+    border: 1px solid #22324a;
+    border-radius: 14px;
+    padding: 24px;
+}
+
+.mission-card h2 {
+    font-size: 20px;
+}
+
+.mission-card p {
+    margin: 0;
+}
+
+.mission-status {
+    align-self: flex-start;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.mission-status.affectee {
+    background: #172554;
+    color: #93c5fd;
+}
+
+.mission-status.en_cours {
+    background: #3b0764;
+    color: #d8b4fe;
+}
+
+.mission-status.terminee {
+    background: #052e16;
+    color: #86efac;
+}
+
+.mission-button {
+    display: inline-block;
+    background: #2563eb;
+    color: white;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.mission-button.finish {
+    background: #16a34a;
+}
+
+.mission-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.missions-page select,
+.missions-page textarea {
+    background: #0b1120;
+    border: 1px solid #334155;
+    color: #f1f5f9;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 14px;
+}
+
+.missions-page select {
+    max-width: 250px;
+}
+
+.mission-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.missions-page textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.mission-note {
+    background: #0b1120;
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.mission-history {
+    border-left: 3px solid #3b82f6;
+    padding: 10px 16px;
+}
+
+.mission-card small {
+    color: #94a3b8;
+}
+
+.mission-back {
+    color: #60a5fa;
+    text-decoration: none;
+}
+
+.missions-page .missions-error {
+    background: #450a0a;
+    color: #fca5a5;
+    padding: 14px;
+    border-radius: 8px;
+}
+
+.missions-page .missions-success {
+    background: #052e16;
+    color: #86efac;
+    padding: 14px;
+    border-radius: 8px;
+}
