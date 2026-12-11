@@ -245,11 +245,94 @@ async function addNote(id, user, texte) {
 
     return updated;
 }
+
+async function prendreEnCharge(id, technicienId, rayon) {
+
+    if (!mongoose.isValidObjectId(id)) {
+        throw new AppError("Identifiant invalide", 400);
+    }
+
+    const distance = Number(rayon);
+
+    if (
+        !Number.isFinite(distance) ||
+        distance < 0.1 ||
+        distance > 50
+    ) {
+        throw new AppError(
+            "Le rayon doit être compris entre 0.1 et 50 km",
+            400
+        );
+    }
+
+    const technicien = await userRepository.findById(technicienId);
+
+    if (!technicien) {
+        throw new AppError("Technicien introuvable", 404);
+    }
+
+    if (!technicien.disponible) {
+        throw new AppError("Vous êtes indisponible", 409);
+    }
+
+    if (
+        technicien.location?.type !== "Point" ||
+        technicien.location?.coordinates?.length !== 2 ||
+        !technicien.positionMajLe
+    ) {
+        throw new AppError(
+            "Veuillez enregistrer votre position",
+            409
+        );
+    }
+
+    const missionActive =
+        await interventionRepository.existsMissionActive(technicienId);
+
+    if (missionActive) {
+        throw new AppError(
+            "Vous avez déjà une mission active",
+            409
+        );
+    }
+
+    try {
+
+        const intervention =
+            await interventionRepository.prendreEnCharge(
+                id,
+                technicienId,
+                technicien.location,
+                distance
+            );
+
+        if (!intervention) {
+            throw new AppError(
+                "Intervention indisponible ou hors du rayon",
+                409
+            );
+        }
+
+        return intervention;
+
+    } catch (error) {
+
+        if (error.code === 11000) {
+            throw new AppError(
+                "Vous avez déjà une mission active",
+                409
+            );
+        }
+
+        throw error;
+    }
+}
 module.exports = {
     createIntervention,
     getInterventions,
     getInterventionById,
     getInterventionsProches,
     updateStatut,
-    addNote
+    addNote,
+    prendreEnCharge
 };
