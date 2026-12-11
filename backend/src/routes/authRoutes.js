@@ -2,7 +2,7 @@ const express = require("express")
 const authController = require("../controllers/authController")
 const router = express.Router()
 const { loginSchema } = require("../validators/authValidator");
-
+const validate = require("../middlewares/validateMiddleware");
 /**
  * @swagger
  * /api/auth/login:

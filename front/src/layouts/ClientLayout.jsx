@@ -1,64 +1,32 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
+import Sidebar from "../components/Sidebar";
 import "./Layout.css";
 
 function ClientLayout() {
 
-    const { user, logout } = useAuth();
-    const navigate = useNavigate();
-
-    function handleLogout() {
-        logout();
-        navigate("/login", { replace: true });
-    }
+    const { user } = useAuth();
 
     return (
         <div className="workspace-layout">
 
-            <aside className="workspace-sidebar">
-
-                <div className="workspace-brand">
-                    ◎ GeoAssist
-                </div>
-
-                <span className="workspace-label">
-                    Espace client
-                </span>
-
-                <nav className="workspace-nav">
-
-                    <NavLink to="/client" end>
-                        Vue d'ensemble
-                    </NavLink>
-
-                    <NavLink to="/client/signalement">
-                        Signaler un problème
-                    </NavLink>
-
-                    <NavLink to="/client/interventions">
-                        Mes interventions
-                    </NavLink>
-
-                </nav>
-
-                <button
-                    className="workspace-logout"
-                    onClick={handleLogout}
-                >
-                    Déconnexion ↗
-                </button>
-
-            </aside>
+            <Sidebar />
 
             <main className="workspace-main">
 
                 <header className="workspace-header">
 
-                    <span>Espace client</span>
+                    <div>
+                        <h2>Espace client</h2>
+                        <p>Gestion de vos sites et interventions</p>
+                    </div>
 
                     <div className="workspace-user">
 
-                        <span>{user.name}</span>
+                        <div className="workspace-user-info">
+                            <strong>{user.name}</strong>
+                            <span>Client</span>
+                        </div>
 
                         <div className="workspace-avatar">
                             {user.name.charAt(0).toUpperCase()}

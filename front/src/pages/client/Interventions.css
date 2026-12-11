@@ -1,0 +1,195 @@
+.interventions-page {
+    color: #f1f5f9;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px;
+}
+
+.interventions-page h1,
+.interventions-page h2 {
+    margin: 0 0 12px;
+}
+
+.interventions-page h1 {
+    font-size: 28px;
+}
+
+.interventions-page h2 {
+    font-size: 19px;
+}
+
+.interventions-page p,
+.interventions-page small {
+    color: #94a3b8;
+}
+
+.interventions-page a {
+    color: #60a5fa;
+    text-decoration: none;
+}
+
+.interventions-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.intervention-panel {
+    background: #111c30;
+    border: 1px solid #22324a;
+    border-radius: 14px;
+    padding: 24px;
+}
+
+.intervention-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 750px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.interventions-page input,
+.interventions-page textarea,
+.interventions-page select {
+    background: #0b1120;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px;
+    color: #f1f5f9;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.interventions-page input:focus,
+.interventions-page textarea:focus,
+.interventions-page select:focus {
+    outline: 1px solid #3b82f6;
+}
+
+.interventions-page textarea {
+    resize: vertical;
+}
+
+.interventions-page button,
+.interventions-page .intervention-button {
+    background: #2563eb;
+    color: white;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font: inherit;
+    display: inline-block;
+    text-decoration: none;
+}
+
+.interventions-page button:hover,
+.interventions-page .intervention-button:hover {
+    background: #1d4ed8;
+}
+
+.interventions-page button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.intervention-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.intervention-filters select {
+    flex: 1;
+    min-width: 180px;
+}
+
+.interventions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.interventions-page .status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 14px;
+}
+
+.status.a_prendre_en_charge {
+    background: #422006;
+    color: #fbbf24;
+}
+
+.status.affectee {
+    background: #172554;
+    color: #93c5fd;
+}
+
+.status.en_cours {
+    background: #312e81;
+    color: #c4b5fd;
+}
+
+.status.terminee {
+    background: #052e16;
+    color: #86efac;
+}
+
+.site-information {
+    background: #172740;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.interventions-page .intervention-error {
+    color: #fca5a5;
+    background: #450a0a;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.intervention-timeline {
+    border-left: 2px solid #3b82f6;
+    margin-left: 10px;
+    padding-left: 24px;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 24px;
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -31px;
+    top: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #3b82f6;
+}
+
+.intervention-note {
+    padding: 14px 0;
+    border-bottom: 1px solid #22324a;
+}
+
+@media (max-width: 600px) {
+    .interventions-page {
+        padding: 12px;
+    }
+
+    .interventions-grid {
+        grid-template-columns: 1fr;
+    }
+}
