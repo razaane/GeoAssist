@@ -22,6 +22,7 @@ export default function SiteForm({
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
+    const isLocked = Boolean(site?.hasIntervention);
     async function handleSubmit(e) {
         e.preventDefault();
         setError("");
@@ -64,11 +65,16 @@ export default function SiteForm({
             }
 
             await onSuccess();
-        } catch (error) {
+        } catch (err) {
             setError(
-                error.response?.data?.message ||
+                err.response?.data?.message ||
                 "Une erreur est survenue"
             );
+
+            if (err.response?.status === 409 && site) {
+                setSecteurId(site.secteurId._id);
+                setCoordinates(site.localisation.coordinates);
+            }
         } finally {
             setLoading(false);
         }
@@ -100,9 +106,10 @@ export default function SiteForm({
             <select
                 value={secteurId}
                 onChange={e => setSecteurId(e.target.value)}
+                disabled={isLocked}
                 required
             >
-                <option value="">Choisir un secteur</option>
+              <option value="">Choisir un secteur</option>
 
                 {site?.secteurId && !secteurs.some(
                     s => s._id === site.secteurId._id
@@ -127,7 +134,7 @@ export default function SiteForm({
 
             <SiteMap
                 coordinates={coordinates}
-                onSelect={setCoordinates}
+                onSelect={isLocked ? undefined : setCoordinates}
             />
 
             {coordinates.length === 2 && (
@@ -138,6 +145,12 @@ export default function SiteForm({
                 </p>
             )}
 
+            {isLocked && (
+                <div className="site-lock-message">
+                    Ce site possède déjà des interventions.
+                    Le secteur et la localisation ne peuvent plus être modifiés.
+                </div>
+            )}
             <div className="site-actions">
                 <button type="button" onClick={onCancel}>
                     Annuler
