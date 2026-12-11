@@ -152,6 +152,43 @@ async function addNote(id, user, texte) {
         { new: true, runValidators: true }
     );
 }
+
+async function prendreEnCharge(id, technicienId, location, rayon) {
+
+    return Intervention.findOneAndUpdate(
+        {
+            _id: id,
+            statut: "a_prendre_en_charge",
+            technicienId: null,
+
+            localisation: {
+                $geoWithin: {
+                    $centerSphere: [
+                        location.coordinates,
+                        rayon / 6378.1
+                    ]
+                }
+            }
+        },
+        {
+            $set: {
+                technicienId,
+                statut: "affectee"
+            },
+            $push: {
+                historique: {
+                    statut: "affectee",
+                    auteurId: technicienId,
+                    date: new Date()
+                }
+            }
+        },
+        {
+            new: true,
+            runValidators: true
+        }
+    );
+}
 module.exports = {
     existsBySiteId,
     create,
@@ -159,5 +196,6 @@ module.exports = {
     findOne,
     existsMissionActive,
     findProches,
-    updateStatut
+    updateStatut,
+    prendreEnCharge
 };
