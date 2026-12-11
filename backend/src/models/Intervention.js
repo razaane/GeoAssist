@@ -6,31 +6,26 @@ const interventionSchema = new mongoose.Schema({
         required: true,
         trim: true
     },
-
     description: {
         type: String,
         required: true,
         trim: true
     },
-
     clientId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
         required: true
     },
-
     siteId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Site",
         required: true
     },
-
     secteurId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Secteur",
         required: true
     },
-
     technicienId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
