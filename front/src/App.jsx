@@ -10,6 +10,9 @@ import Interventions from "./pages/client/Interventions";
 import InterventionDetail from "./pages/client/InterventionDetail";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import TechnicienDashboard from "./pages/technicien/TechnicienDashboard";
+import InterventionsDisponibles from "./pages/technicien/InterventionsDisponibles";
+import MesInterventions from "./pages/technicien/MesInterventions";
+import MissionDetail from "./pages/technicien/MissionDetail";
 
 function App() {
     return (
@@ -45,6 +48,21 @@ function App() {
                 <Route path="/technicien" element={<TechnicienLayout />}>
 
                     <Route index element={<TechnicienDashboard />} />
+
+                    <Route
+                        path="disponibles"
+                        element={<InterventionsDisponibles />}
+                    />
+
+                    <Route
+                        path="interventions"
+                        element={<MesInterventions />}
+                    />
+
+                    <Route
+                        path="interventions/:id"
+                        element={<MissionDetail />}
+                    />
 
                 </Route>
 
