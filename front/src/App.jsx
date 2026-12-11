@@ -5,6 +5,9 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 import ClientLayout from "./layouts/ClientLayout";
 import TechnicienLayout from "./layouts/TechnicienLayout";
 import Sites from "./pages/client/Sites";
+import Signalement from "./pages/client/Signalement";
+import Interventions from "./pages/client/Interventions";
+import InterventionDetail from "./pages/client/InterventionDetail";
 
 function App() {
     return (
@@ -20,6 +23,12 @@ function App() {
             <Route element={<ProtectedRoute role="client" />}>
                 <Route path="/client" element={<ClientLayout />} />
                 <Route path="sites" element={<Sites />} />
+                <Route path="signalement" element={<Signalement />} />
+                <Route path="interventions" element={<Interventions />} />
+                <Route
+                    path="interventions/:id"
+                    element={<InterventionDetail />}
+                />
             </Route>
 
             <Route element={<ProtectedRoute role="technicien" />}>
