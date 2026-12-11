@@ -25,9 +25,73 @@ async function findOne(filters) {
         .populate("notes.auteurId", "name");
 }
 
+async function existsMissionActive(technicienId) {
+    return Intervention.exists({
+        technicienId,
+        statut: {
+            $in: ["affectee", "en_cours"]
+        }
+    });
+}
+
+async function findProches(location, rayon) {
+    return Intervention.aggregate([
+        {
+            $geoNear: {
+                near: location,
+                key: "localisation",
+                distanceField: "distance",
+                maxDistance: rayon * 1000,
+                spherical: true,
+                query: {
+                    statut: "a_prendre_en_charge",
+                    technicienId: null
+                }
+            }
+        },
+        {
+            $limit: 5
+        },
+        {
+            $lookup: {
+                from: "sites",
+                localField: "siteId",
+                foreignField: "_id",
+                as: "site"
+            }
+        },
+        {
+            $unwind: "$site"
+        },
+        {
+            $lookup: {
+                from: "secteurs",
+                localField: "secteurId",
+                foreignField: "_id",
+                as: "secteur"
+            }
+        },
+        {
+            $unwind: "$secteur"
+        },
+        {
+            $project: {
+                _id: 1,
+                titre: 1,
+                site: "$site.nom",
+                secteur: "$secteur.libelle",
+                distanceKm: {
+                    $divide: ["$distance", 1000]
+                }
+            }
+        }
+    ]);
+}
 module.exports = {
     existsBySiteId,
     create,
     findAll,
-    findOne
+    findOne,
+    existsMissionActive,
+    findProches
 };
