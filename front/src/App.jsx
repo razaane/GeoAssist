@@ -8,27 +8,44 @@ import Sites from "./pages/client/Sites";
 import Signalement from "./pages/client/Signalement";
 import Interventions from "./pages/client/Interventions";
 import InterventionDetail from "./pages/client/InterventionDetail";
+import ClientDashboard from "./pages/client/ClientDashboard";
+
 
 function App() {
     return (
         <Routes>
 
-            <Route
-                path="/"
-                element={<Navigate to="/login" replace />}
-            />
-
-            <Route path="/login" element={<Login />} />
-
             <Route element={<ProtectedRoute role="client" />}>
-                <Route path="/client" element={<ClientLayout />} />
-                <Route path="sites" element={<Sites />} />
-                <Route path="signalement" element={<Signalement />} />
-                <Route path="interventions" element={<Interventions />} />
-                <Route
-                    path="interventions/:id"
-                    element={<InterventionDetail />}
-                />
+
+                <Route path="/client" element={<ClientLayout />}>
+                    <Route
+                        path="*"
+                        element={<Navigate to="/login" replace />}
+                    />
+
+                    <Route index element={<ClientDashboard />} />
+
+                    <Route
+                        path="sites"
+                        element={<Sites />}
+                    />
+
+                    <Route
+                        path="signalement"
+                        element={<Signalement />}
+                    />
+
+                    <Route
+                        path="interventions"
+                        element={<Interventions />}
+                    />
+                    <Route
+                        path="interventions/:id"
+                        element={<InterventionDetail />}
+                    />
+
+                </Route>
+
             </Route>
 
             <Route element={<ProtectedRoute role="technicien" />}>
