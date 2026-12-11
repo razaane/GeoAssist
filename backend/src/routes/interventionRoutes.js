@@ -108,4 +108,41 @@ router.get(
     interventionController.getInterventionById
 );
 
+/**
+ * @swagger
+ * /api/interventions/proches:
+ *   get:
+ *     summary: Rechercher les interventions proches
+ *     tags: [Interventions]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: rayon
+ *         required: true
+ *         description: Rayon de recherche en kilomètres
+ *         schema:
+ *           type: number
+ *           minimum: 0.1
+ *           maximum: 50
+ *           example: 5
+ *     responses:
+ *       200:
+ *         description: Liste des interventions proches (maximum 5)
+ *       400:
+ *         description: Rayon invalide
+ *       401:
+ *         description: Non authentifié
+ *       403:
+ *         description: Accès réservé aux techniciens
+ *       404:
+ *         description: Technicien introuvable
+ *       409:
+ *         description: Technicien non éligible
+ */
+router.get(
+    "/proches",
+    authorize("technicien"),
+    interventionController.getInterventionsProches
+);
 module.exports = router;
