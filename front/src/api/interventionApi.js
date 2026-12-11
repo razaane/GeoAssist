@@ -1,4 +1,4 @@
-import api from "./api";
+import api from "./axios";
 
 export async function createIntervention(data) {
     const response = await api.post("/interventions", data);
