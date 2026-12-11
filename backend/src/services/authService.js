@@ -31,4 +31,22 @@ async function login(email,motPass){
     }
 }
 
-module.exports={login}
+async function getMe(id) {
+    const user = await userRepository.findById(id);
+
+    if (!user) {
+        throw new AppError("Utilisateur introuvable", 404);
+    }
+
+    return {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        disponible: user.disponible,
+        location: user.location,
+        positionMajLe: user.positionMajLe
+    };
+}
+
+module.exports={login , getMe}
