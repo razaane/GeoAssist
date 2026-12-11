@@ -1,214 +1,389 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+
 import {
-    MapPin,
     ClipboardList,
-    Clock,
     CheckCircle,
-    Activity,
-    CirclePlus
+    Clock,
+    BarChart3,
+    CalendarDays
 } from "lucide-react";
 
-import useAuth from "../../hooks/useAuth";
-import { getSites } from "../../api/siteApi";
-import { getInterventions } from "../../api/interventionApi";
+import { getStatistiquesSecteurs } from "../../api/statistiqueApi";
+
 import "./ClientDashboard.css";
 
 export default function ClientDashboard() {
 
-    const { user } = useAuth();
+    const [statistiques, setStatistiques] = useState([]);
 
-    const [sites, setSites] = useState([]);
-    const [interventions, setInterventions] = useState([]);
+    const [dateDebut, setDateDebut] = useState("");
+    const [dateFin, setDateFin] = useState("");
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
+    async function loadStatistiques(filtres = {}) {
+
+        setLoading(true);
+        setError("");
+
+        try {
+
+            const data = await getStatistiquesSecteurs(filtres);
+
+            setStatistiques(data);
+
+        } catch (err) {
+
+            setError(
+                err.response?.data?.message ||
+                "Impossible de charger les statistiques"
+            );
+
+        } finally {
+            setLoading(false);
+        }
+    }
+
     useEffect(() => {
-        Promise.all([getSites(), getInterventions()])
-            .then(([sitesData, interventionsData]) => {
-                setSites(sitesData);
-                setInterventions(interventionsData);
-            })
-            .catch(() => setError("Erreur de chargement"))
-            .finally(() => setLoading(false));
+        loadStatistiques();
     }, []);
 
-    const enAttente = interventions.filter(
-        i => i.statut === "a_prendre_en_charge"
-    ).length;
+    function handleFilter(e) {
 
-    const enCours = interventions.filter(
-        i => i.statut === "en_cours"
-    ).length;
+        e.preventDefault();
 
-    const terminees = interventions.filter(
-        i => i.statut === "terminee"
-    ).length;
+        const filtres = {};
 
-    const affectees = interventions.filter(
-        i => i.statut === "affectee"
-    ).length;
-
-    const stats = [
-        {
-            label: "Mes sites",
-            value: sites.length,
-            icon: MapPin,
-            color: "#60a5fa"
-        },
-        {
-            label: "Total interventions",
-            value: interventions.length,
-            icon: ClipboardList,
-            color: "#818cf8"
-        },
-        {
-            label: "En attente",
-            value: enAttente,
-            icon: Clock,
-            color: "#fbbf24"
-        },
-        {
-            label: "En cours",
-            value: enCours,
-            icon: Activity,
-            color: "#38bdf8"
-        },
-        {
-            label: "Terminées",
-            value: terminees,
-            icon: CheckCircle,
-            color: "#4ade80"
+        if (dateDebut) {
+            filtres.dateDebut = dateDebut;
         }
-    ];
 
-    const repartition = [
-        { label: "En attente", value: enAttente, color: "#fbbf24" },
-        { label: "Affectées", value: affectees, color: "#818cf8" },
-        { label: "En cours", value: enCours, color: "#38bdf8" },
-        { label: "Terminées", value: terminees, color: "#4ade80" }
-    ];
+        if (dateFin) {
+            filtres.dateFin = dateFin;
+        }
 
-    if (loading) return <p>Chargement...</p>;
-    if (error) return <p>{error}</p>;
+        loadStatistiques(filtres);
+    }
+
+    function handleReset() {
+
+        setDateDebut("");
+        setDateFin("");
+
+        loadStatistiques();
+    }
+
+    const total = statistiques.reduce(
+        (sum, item) => sum + item.total,
+        0
+    );
+
+    const terminees = statistiques.reduce(
+        (sum, item) => sum + item.terminees,
+        0
+    );
+
+    const secteursAvecDelai = statistiques.filter(
+        item => item.delaiMoyenMinutes !== null
+    );
+
+    const nombreTermineesAvecDelai = secteursAvecDelai.reduce(
+        (sum, item) => sum + item.terminees,
+        0
+    );
+
+    const sommeDelais = secteursAvecDelai.reduce(
+        (sum, item) =>
+            sum + item.delaiMoyenMinutes * item.terminees,
+        0
+    );
+
+    const delaiMoyen = nombreTermineesAvecDelai > 0
+        ? sommeDelais / nombreTermineesAvecDelai
+        : null;
+
+    const maxTotal = Math.max(
+        1,
+        ...statistiques.map(item => item.total)
+    );
 
     return (
-        <div className="client-dashboard">
+        <div className="stats-dashboard">
 
-            <div className="dashboard-heading">
+            <header className="stats-header">
+
                 <div>
-                    <h1>Bienvenue, {user.name}</h1>
-                    <p>Suivez l'activité de vos sites et interventions.</p>
+                    <h1>Tableau de bord</h1>
+                    <p>
+                        Suivez vos interventions et les performances
+                        par secteur.
+                    </p>
                 </div>
 
-                <Link
-                    to="/client/signalement"
-                    className="dashboard-button"
+                <BarChart3 size={32} />
+
+            </header>
+
+            <form
+                className="stats-filter"
+                onSubmit={handleFilter}
+            >
+
+                <div className="stats-filter-title">
+                    <CalendarDays size={20} />
+                    <strong>Période</strong>
+                </div>
+
+                <label>
+                    Date de début
+
+                    <input
+                        type="date"
+                        value={dateDebut}
+                        max={dateFin || undefined}
+                        onChange={e => setDateDebut(e.target.value)}
+                    />
+                </label>
+
+                <label>
+                    Date de fin
+
+                    <input
+                        type="date"
+                        value={dateFin}
+                        min={dateDebut || undefined}
+                        onChange={e => setDateFin(e.target.value)}
+                    />
+                </label>
+
+                <button
+                    type="submit"
+                    disabled={loading}
                 >
-                    <CirclePlus size={18} />
-                    Nouveau signalement
-                </Link>
-            </div>
+                    Filtrer
+                </button>
 
-            <div className="dashboard-stats">
+                <button
+                    type="button"
+                    className="stats-reset"
+                    onClick={handleReset}
+                    disabled={loading}
+                >
+                    Réinitialiser
+                </button>
 
-                {stats.map(stat => {
-                    const Icon = stat.icon;
+            </form>
 
-                    return (
-                        <div className="dashboard-card" key={stat.label}>
-                            <Icon size={25} color={stat.color} />
-                            <span>{stat.label}</span>
-                            <h2>{stat.value}</h2>
-                        </div>
-                    );
-                })}
+            {error && (
+                <p className="stats-error">{error}</p>
+            )}
 
-            </div>
+            {loading ? (
 
-            <div className="dashboard-grid">
+                <p>Chargement des statistiques...</p>
 
-                <section className="dashboard-card">
+            ) : (
 
-                    <h3>Répartition des interventions</h3>
+                <>
 
-                    {repartition.map(item => (
-                        <div className="dashboard-progress" key={item.label}>
+                    <div className="stats-kpis">
 
-                            <div className="progress-label">
-                                <span>{item.label}</span>
-                                <strong>{item.value}</strong>
-                            </div>
+                        <article className="stats-kpi">
 
-                            <div className="progress-track">
-                                <div
-                                    style={{
-                                        background: item.color,
-                                        width: interventions.length
-                                            ? `${item.value / interventions.length * 100}%`
-                                            : "0%"
-                                    }}
-                                />
-                            </div>
+                            <ClipboardList
+                                size={26}
+                                color="#60a5fa"
+                            />
 
-                        </div>
-                    ))}
+                            <span>Total interventions</span>
 
-                </section>
+                            <strong>{total}</strong>
 
-                <section className="dashboard-card">
+                        </article>
 
-                    <h3>Mes sites</h3>
+                        <article className="stats-kpi">
 
-                    {sites.length === 0 && <p>Aucun site</p>}
+                            <CheckCircle
+                                size={26}
+                                color="#4ade80"
+                            />
 
-                    {sites.slice(0, 5).map(site => (
-                        <div className="dashboard-list-item" key={site._id}>
+                            <span>Interventions terminées</span>
 
-                            <MapPin size={20} color="#60a5fa" />
+                            <strong>{terminees}</strong>
 
-                            <div>
-                                <strong>{site.nom}</strong>
-                                <p>{site.adresse}</p>
-                            </div>
+                        </article>
 
-                        </div>
-                    ))}
+                        <article className="stats-kpi">
 
-                    <Link to="/client/sites">
-                        Voir tous mes sites →
-                    </Link>
+                            <Clock
+                                size={26}
+                                color="#c084fc"
+                            />
 
-                </section>
+                            <span>Délai moyen de résolution</span>
 
-            </div>
+                            <strong>
+                                {delaiMoyen === null
+                                    ? "—"
+                                    : `${delaiMoyen.toFixed(1)} min`
+                                }
+                            </strong>
 
-            <section className="dashboard-card">
-
-                <h3>Interventions récentes</h3>
-
-                {interventions.length === 0 && (
-                    <p>Aucune intervention</p>
-                )}
-
-                {interventions.slice(0, 5).map(item => (
-                    <div className="dashboard-list-item" key={item._id}>
-
-                        <ClipboardList size={20} color="#60a5fa" />
-
-                        <div>
-                            <strong>{item.titre}</strong>
-                            <p>{item.siteId?.nom}</p>
-                        </div>
-
-                        <Link to={`/client/interventions/${item._id}`}>
-                            Voir détail →
-                        </Link>
+                        </article>
 
                     </div>
-                ))}
 
-            </section>
+                    <section className="stats-panel">
+
+                        <h2>Interventions par secteur</h2>
+
+                        <div className="stats-legend">
+
+                            <span>
+                                <i className="legend-total" />
+                                Total
+                            </span>
+
+                            <span>
+                                <i className="legend-done" />
+                                Terminées
+                            </span>
+
+                        </div>
+
+                        {statistiques.length === 0 && (
+                            <p>Aucune donnée pour cette période.</p>
+                        )}
+
+                        {statistiques.map(item => (
+
+                            <div
+                                className="stats-chart-row"
+                                key={item.secteurId}
+                            >
+
+                                <strong>
+                                    {item.secteur}
+
+                                    {!item.actif && (
+                                        <small> (Inactif)</small>
+                                    )}
+                                </strong>
+
+                                <div className="stats-bar-row">
+
+                                    <div className="stats-bar-track">
+
+                                        <div
+                                            className="stats-bar total"
+                                            style={{
+                                                width: `${item.total / maxTotal * 100}%`
+                                            }}
+                                        />
+
+                                    </div>
+
+                                    <span>{item.total}</span>
+
+                                </div>
+
+                                <div className="stats-bar-row">
+
+                                    <div className="stats-bar-track">
+
+                                        <div
+                                            className="stats-bar done"
+                                            style={{
+                                                width: `${item.terminees / maxTotal * 100}%`
+                                            }}
+                                        />
+
+                                    </div>
+
+                                    <span>{item.terminees}</span>
+
+                                </div>
+
+                            </div>
+
+                        ))}
+
+                    </section>
+
+                    <section className="stats-panel">
+
+                        <h2>Performance par secteur</h2>
+
+                        <div className="stats-table-wrapper">
+
+                            <table className="stats-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Secteur</th>
+                                        <th>État</th>
+                                        <th>Total</th>
+                                        <th>Terminées</th>
+                                        <th>Délai moyen</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    {statistiques.map(item => (
+
+                                        <tr key={item.secteurId}>
+
+                                            <td>{item.secteur}</td>
+
+                                            <td>
+                                                <span className={
+                                                    item.actif
+                                                        ? "sector-active"
+                                                        : "sector-inactive"
+                                                }>
+                                                    {item.actif
+                                                        ? "Actif"
+                                                        : "Inactif"}
+                                                </span>
+                                            </td>
+
+                                            <td>{item.total}</td>
+
+                                            <td>{item.terminees}</td>
+
+                                            <td>
+                                                {item.delaiMoyenMinutes === null
+                                                    ? "—"
+                                                    : `${item.delaiMoyenMinutes.toFixed(1)} min`
+                                                }
+                                            </td>
+
+                                        </tr>
+
+                                    ))}
+
+                                    {statistiques.length === 0 && (
+                                        <tr>
+                                            <td colSpan={5}>
+                                                Aucune statistique disponible.
+                                            </td>
+                                        </tr>
+                                    )}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </section>
+
+                </>
+
+            )}
 
         </div>
     );
