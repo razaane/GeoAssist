@@ -193,3 +193,47 @@
         grid-template-columns: 1fr;
     }
 }
+
+.client-note-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.client-note-form textarea {
+    background: #0b1120;
+    color: #f1f5f9;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 14px;
+    min-height: 100px;
+    resize: vertical;
+}
+
+.client-note-form small {
+    color: #94a3b8;
+    text-align: right;
+}
+
+.client-note-form button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+}
+
+.client-note-form button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.client-note-error {
+    color: #fca5a5;
+}
+
+.client-note-success {
+    color: #86efac;
+}
