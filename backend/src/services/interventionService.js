@@ -3,6 +3,7 @@ const siteRepository = require("../repositories/siteRepository");
 const secteurRepository = require("../repositories/secteurRepository");
 const AppError = require("../utils/AppError");
 const mongoose = require("mongoose");
+const userRepository = require("../repositories/userRepository");
 
 async function createIntervention(clientId, data) {
 
@@ -115,8 +116,60 @@ async function getInterventionById(id, user) {
     return intervention;
 }
 
+async function getInterventionsProches(technicienId, rayon) {
+
+    const distance = Number(rayon);
+
+    if (
+        !Number.isFinite(distance) ||
+        distance < 0.1 ||
+        distance > 50
+    ) {
+        throw new AppError(
+            "Le rayon doit être compris entre 0.1 et 50 km",
+            400
+        );
+    }
+
+    const technicien = await userRepository.findById(technicienId);
+
+    if (!technicien) {
+        throw new AppError("Technicien introuvable", 404);
+    }
+
+    if (!technicien.disponible) {
+        throw new AppError("Vous êtes indisponible", 409);
+    }
+
+    if (
+        technicien.location?.type !== "Point" ||
+        technicien.location?.coordinates?.length !== 2 ||
+        !technicien.positionMajLe
+    ) {
+        throw new AppError(
+            "Veuillez enregistrer votre position",
+            409
+        );
+    }
+
+    const missionActive =
+        await interventionRepository.existsMissionActive(technicienId);
+
+    if (missionActive) {
+        throw new AppError(
+            "Vous avez déjà une mission active",
+            409
+        );
+    }
+
+    return interventionRepository.findProches(
+        technicien.location,
+        distance
+    );
+}
 module.exports = {
     createIntervention,
     getInterventions,
-    getInterventionById
+    getInterventionById,
+    getInterventionsProches
 };
