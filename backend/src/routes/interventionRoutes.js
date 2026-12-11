@@ -240,4 +240,50 @@ router.post(
     authorize("client", "technicien"),
     interventionController.addNote
 );
+/**
+ * @swagger
+ * /api/interventions/{id}/prise-en-charge:
+ *   patch:
+ *     summary: Prendre en charge une intervention proche
+ *     tags: [Interventions]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [rayon]
+ *             properties:
+ *               rayon:
+ *                 type: number
+ *                 minimum: 0.1
+ *                 maximum: 50
+ *                 example: 5
+ *     responses:
+ *       200:
+ *         description: Intervention affectée
+ *       400:
+ *         description: Données invalides
+ *       401:
+ *         description: Non authentifié
+ *       403:
+ *         description: Accès interdit
+ *       404:
+ *         description: Technicien introuvable
+ *       409:
+ *         description: Intervention indisponible ou technicien non éligible
+ */
+router.patch(
+    "/:id/prise-en-charge",
+    authorize("technicien"),
+    interventionController.prendreEnCharge
+);
 module.exports = router;
