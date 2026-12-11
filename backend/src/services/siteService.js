@@ -4,9 +4,19 @@ const interventionRepository = require("../repositories/interventionRepository")
 const AppError = require("../utils/AppError");
 
 async function getSitesByClient(clientId) {
-    return siteRepository.findByClientId(clientId);
-}
 
+    const sites = await siteRepository.findByClientId(clientId);
+
+    return Promise.all(
+        sites.map(async site => ({
+            ...site.toObject(),
+
+            hasIntervention: Boolean(
+                await interventionRepository.existsBySiteId(site._id)
+            )
+        }))
+    );
+}
 async function createSite(clientId, data) {
     const secteur = await secteurRepository.findActifById(
         data.secteurId
