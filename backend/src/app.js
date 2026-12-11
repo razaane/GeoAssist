@@ -12,6 +12,7 @@ const siteRoutes = require("./routes/siteRoutes");
 const interventionRoutes = require("./routes/interventionRoutes");
 const technicienRoutes = require("./routes/technicienRoutes");
 const errorMiddleware = require("./middlewares/errorMiddleware");
+const statistiqueRoutes = require("./routes/statistiqueRoutes");
 
 
 // Middlewares
@@ -31,6 +32,7 @@ app.use("/api/secteurs", secteurRoutes);
 app.use("/api/sites", siteRoutes);
 app.use("/api/interventions", interventionRoutes);
 app.use("/api/techniciens", technicienRoutes);
+app.use("/api/statistiques", statistiqueRoutes);
 app.use(errorMiddleware);
 
 
