@@ -44,3 +44,14 @@ export async function addNote(id, texte) {
 
     return response.data;
 }
+
+
+export async function prendreEnCharge(id, rayon) {
+
+    const response = await api.patch(
+        `/interventions/${id}/prise-en-charge`,
+        { rayon: Number(rayon) }
+    );
+
+    return response.data;
+}
