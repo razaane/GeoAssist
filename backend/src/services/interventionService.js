@@ -167,9 +167,89 @@ async function getInterventionsProches(technicienId, rayon) {
         distance
     );
 }
+async function updateStatut(id, technicienId, statut) {
+
+    if (!mongoose.isValidObjectId(id)) {
+        throw new AppError("Identifiant invalide", 400);
+    }
+
+    const transitions = {
+        en_cours: "affectee",
+        terminee: "en_cours"
+    };
+
+    const ancienStatut = transitions[statut];
+
+    if (!ancienStatut) {
+        throw new AppError("Statut invalide", 400);
+    }
+
+    const intervention = await interventionRepository.findOne({
+        _id: id,
+        technicienId
+    });
+
+    if (!intervention) {
+        throw new AppError("Intervention introuvable", 404);
+    }
+
+    const updated = await interventionRepository.updateStatut(
+        id,
+        technicienId,
+        ancienStatut,
+        statut
+    );
+
+    if (!updated) {
+        throw new AppError("Transition de statut interdite", 409);
+    }
+
+    return updated;
+}
+
+async function addNote(id, user, texte) {
+
+    if (!mongoose.isValidObjectId(id)) {
+        throw new AppError("Identifiant invalide", 400);
+    }
+
+    if (
+        typeof texte !== "string" ||
+        !texte.trim() ||
+        texte.trim().length > 1000
+    ) {
+        throw new AppError(
+            "La note doit contenir entre 1 et 1000 caractères",
+            400
+        );
+    }
+
+    const intervention = await getInterventionById(id, user);
+
+    if (intervention.statut === "terminee") {
+        throw new AppError(
+            "Cette intervention est déjà terminée",
+            409
+        );
+    }
+
+    const updated = await interventionRepository.addNote(
+        id,
+        user,
+        texte.trim()
+    );
+
+    if (!updated) {
+        throw new AppError("Impossible d'ajouter une note", 409);
+    }
+
+    return updated;
+}
 module.exports = {
     createIntervention,
     getInterventions,
     getInterventionById,
-    getInterventionsProches
+    getInterventionsProches,
+    updateStatut,
+    addNote
 };
