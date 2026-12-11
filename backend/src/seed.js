@@ -5,6 +5,7 @@ const bcrypt = require("bcrypt");
 const User = require("./models/User");
 const Secteur = require("./models/Secteur");
 const Site = require("./models/Site");
+const Intervention = require("./models/Intervention");
 
 async function seed() {
     try {
@@ -164,6 +165,135 @@ async function seed() {
         }
 
         console.log("Sites seeded successfully");
+
+        const sitesDB = await Site.find({
+            nom: {
+                $in: sites.map(site => site.nom)
+            },
+            clientId: {
+                $in: [client1._id, client2._id]
+            },
+            secteurId: {
+                $exists: true
+            },
+            "localisation.coordinates": {
+                $exists: true
+            }
+        }).sort({ nom: 1 });
+
+        if (sitesDB.length !== 6) {
+            throw new Error("Les six sites de test sont introuvables");
+        }
+
+        const techniciens = await User.find({
+            role: "technicien"
+        }).sort({ email: 1 });
+
+        const exemples = [
+            ["Panne électrique", "a_prendre_en_charge"],
+            ["Problème réseau", "a_prendre_en_charge"],
+            ["Panne imprimante", "a_prendre_en_charge"],
+            ["Panne serveur", "a_prendre_en_charge"],
+            ["Problème éclairage", "a_prendre_en_charge"],
+            ["Maintenance équipement", "a_prendre_en_charge"],
+            ["Panne climatisation", "affectee"],
+            ["Problème connexion", "en_cours"],
+            ["Réparation ordinateur", "terminee"],
+            ["Maintenance électrique", "terminee"]
+        ];
+
+        for (let i = 0; i < exemples.length; i++) {
+
+            const [titre, statut] = exemples[i];
+
+            const site = sitesDB[i % 5];
+            console.log("SITE :", site);
+            console.log("CLIENT :", site.clientId);
+            console.log("SECTEUR :", site.secteurId);
+            console.log("LOCALISATION :", site.localisation);
+            console.log("COORDINATES :", site.localisation?.coordinates);
+
+            const dateCreation = new Date(
+                Date.now() - (i + 1) * 86400000
+            );
+
+            let technicienId = null;
+            let dateCloture = null;
+
+            const historique = [
+                {
+                    statut: "a_prendre_en_charge",
+                    auteurId: site.clientId,
+                    date: dateCreation
+                }
+            ];
+
+            if (statut !== "a_prendre_en_charge") {
+
+                technicienId = techniciens[i % 2]._id;
+
+                historique.push({
+                    statut: "affectee",
+                    auteurId: technicienId,
+                    date: new Date(dateCreation.getTime() + 600000)
+                });
+            }
+
+            if (statut === "en_cours" || statut === "terminee") {
+
+                historique.push({
+                    statut: "en_cours",
+                    auteurId: technicienId,
+                    date: new Date(dateCreation.getTime() + 1200000)
+                });
+            }
+
+            if (statut === "terminee") {
+
+                dateCloture = new Date(
+                    dateCreation.getTime() + 3600000
+                );
+
+                historique.push({
+                    statut: "terminee",
+                    auteurId: technicienId,
+                    date: dateCloture
+                });
+            }
+
+            await Intervention.updateOne(
+                {
+                    titre,
+                    siteId: site._id
+                },
+                {
+                    $setOnInsert: {
+                        titre,
+                        description: `Signalement : ${titre}`,
+                        clientId: site.clientId,
+                        siteId: site._id,
+                        secteurId: site.secteurId,
+                        localisation: {
+                            type: "Point",
+                            coordinates: [...site.localisation.coordinates]
+                        },
+                        technicienId,
+                        statut,
+                        historique,
+                        notes: [],
+                        dateCloture,
+                        createdAt: dateCreation,
+                        updatedAt: historique[historique.length - 1].date
+                    }
+                },
+                {
+                    upsert: true,
+                    timestamps: false
+                }
+            );
+        }
+
+        console.log("Interventions seeded successfully");
 
     } catch (err) {
         console.error(err.message);
