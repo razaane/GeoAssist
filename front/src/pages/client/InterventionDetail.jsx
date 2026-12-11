@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import { getInterventionById } from "../../api/interventionApi";
+import { getInterventionById, addNote } from "../../api/interventionApi";
 import SiteMap from "../../components/sites/SiteMap";
 import "./Interventions.css";
 
@@ -19,6 +19,11 @@ export default function InterventionDetail() {
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(true);
 
+    const [texte, setTexte] = useState("");
+    const [noteLoading, setNoteLoading] = useState(false);
+    const [noteError, setNoteError] = useState("");
+    const [noteSuccess, setNoteSuccess] = useState("");
+
     useEffect(() => {
         setLoading(true);
         setError("");
@@ -33,6 +38,32 @@ export default function InterventionDetail() {
             })
             .finally(() => setLoading(false));
     }, [id]);
+
+    async function handleNote(e) {
+        e.preventDefault();
+
+        setNoteLoading(true);
+        setNoteError("");
+        setNoteSuccess("");
+
+        try {
+            await addNote(id, texte.trim());
+
+            const data = await getInterventionById(id);
+
+            setIntervention(data);
+            setTexte("");
+            setNoteSuccess("Note ajoutée avec succès");
+
+        } catch (err) {
+            setNoteError(
+                err.response?.data?.message ||
+                "Impossible d'ajouter la note"
+            );
+        } finally {
+            setNoteLoading(false);
+        }
+    }
 
     if (loading) return <p>Chargement...</p>;
     if (error) return <p>{error}</p>;
@@ -133,14 +164,70 @@ export default function InterventionDetail() {
                 ) : (
                     intervention.notes.map(note => (
                         <div className="intervention-note" key={note._id}>
+
                             <strong>{note.auteurId?.name}</strong>
+
                             <p>{note.texte}</p>
+
                             <small>
                                 {new Date(note.date)
                                     .toLocaleString("fr-FR")}
                             </small>
+
                         </div>
                     ))
+                )}
+
+                {noteError && (
+                    <p className="client-note-error">
+                        {noteError}
+                    </p>
+                )}
+
+                {noteSuccess && (
+                    <p className="client-note-success">
+                        {noteSuccess}
+                    </p>
+                )}
+
+                {intervention.statut !== "terminee" && (
+
+                    <form
+                        className="client-note-form"
+                        onSubmit={handleNote}
+                    >
+
+                        <textarea
+                            value={texte}
+                            onChange={e => setTexte(e.target.value)}
+                            placeholder="Ajouter une information complémentaire..."
+                            maxLength={1000}
+                            required
+                        />
+
+                        <small>
+                            {texte.length}/1000 caractères
+                        </small>
+
+                        <button
+                            type="submit"
+                            disabled={noteLoading || !texte.trim()}
+                        >
+                            {noteLoading
+                                ? "Enregistrement..."
+                                : "Ajouter la note"
+                            }
+                        </button>
+
+                    </form>
+
+                )}
+
+                {intervention.statut === "terminee" && (
+                    <p>
+                        Cette intervention est clôturée.
+                        L'ajout de notes n'est plus possible.
+                    </p>
                 )}
 
             </section>
