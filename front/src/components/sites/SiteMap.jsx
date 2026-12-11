@@ -19,14 +19,13 @@ const icon = L.icon({
     iconAnchor: [12, 41],
     popupAnchor: [1, -34]
 });
-
+//ecoute ela lclick et nous donne latitude et longtitude au formulaire auth avec LEAFLET
 function MapClick({ onSelect }) {
     useMapEvents({
         click(e) {
             onSelect([e.latlng.lng, e.latlng.lat]);
         }
     });
-
     return null;
 }
 
