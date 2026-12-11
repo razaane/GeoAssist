@@ -1,13 +1,20 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Radar, MapPin, Search, Navigation } from "lucide-react";
 
-import { getInterventionsProches } from "../../api/interventionApi";
+import {
+    getInterventionsProches,
+    prendreEnCharge
+} from "../../api/interventionApi";
+
 import { getTechnicienProfile } from "../../api/technicienApi";
 import NearbyMap from "../../components/technicien/NearbyMap";
 
 import "./InterventionsDisponibles.css";
 
 export default function InterventionsDisponibles() {
+
+    const navigate = useNavigate();
 
     const [rayon, setRayon] = useState(5);
     const [rayonRecherche, setRayonRecherche] = useState(5);
@@ -16,6 +23,7 @@ export default function InterventionsDisponibles() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [searched, setSearched] = useState(false);
+    const [accepting, setAccepting] = useState(null);
 
     // Récupérer la position du technicien
     useEffect(() => {
@@ -38,6 +46,7 @@ export default function InterventionsDisponibles() {
         setSearched(false);
 
         try {
+
             const data = await getInterventionsProches(rayon);
 
             setInterventions(data);
@@ -45,6 +54,7 @@ export default function InterventionsDisponibles() {
             setSearched(true);
 
         } catch (err) {
+
             console.log("Erreur backend :", err.response?.data);
 
             setError(
@@ -55,6 +65,34 @@ export default function InterventionsDisponibles() {
 
         } finally {
             setLoading(false);
+        }
+    }
+
+    // Prendre en charge une intervention
+    async function handlePriseEnCharge(id) {
+
+        if (!window.confirm("Prendre en charge cette intervention ?")) {
+            return;
+        }
+
+        setAccepting(id);
+        setError("");
+
+        try {
+
+            await prendreEnCharge(id, rayonRecherche);
+
+            navigate(`/technicien/interventions/${id}`);
+
+        } catch (err) {
+
+            setError(
+                err.response?.data?.message ||
+                "Impossible de prendre en charge cette intervention"
+            );
+
+        } finally {
+            setAccepting(null);
         }
     }
 
@@ -92,10 +130,14 @@ export default function InterventionsDisponibles() {
                         step="0.1"
                         value={rayon}
                         onChange={e => setRayon(e.target.value)}
+                        disabled={accepting !== null}
                         required
                     />
 
-                    <button type="submit" disabled={loading}>
+                    <button
+                        type="submit"
+                        disabled={loading || accepting !== null}
+                    >
                         <Search size={18} />
 
                         {loading ? "Recherche..." : "Rechercher"}
@@ -199,10 +241,17 @@ export default function InterventionsDisponibles() {
                         </p>
 
                         <button
+                            type="button"
                             className="nearby-accept"
-                            disabled
+                            disabled={accepting !== null || loading}
+                            onClick={() =>
+                                handlePriseEnCharge(intervention._id)
+                            }
                         >
-                            Prendre en charge
+                            {accepting === intervention._id
+                                ? "Affectation..."
+                                : "Prendre en charge"
+                            }
                         </button>
 
                     </article>
