@@ -112,11 +112,28 @@ async function addNote(id, user, texte) {
 
     return updated;
 }
+async function prendreEnCharge(req, res, next) {
+    try {
+
+        const intervention =
+            await interventionService.prendreEnCharge(
+                req.params.id,
+                req.user.id,
+                req.body.rayon
+            );
+
+        return res.status(200).json(intervention);
+
+    } catch (error) {
+        next(error);
+    }
+}
 module.exports = {
     createIntervention,
     getInterventions,
     getInterventionById,
     getInterventionsProches,
     updateStatut,
-    addNote
+    addNote,
+    prendreEnCharge
 };
