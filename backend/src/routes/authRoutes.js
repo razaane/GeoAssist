@@ -3,6 +3,8 @@ const authController = require("../controllers/authController")
 const router = express.Router()
 const { loginSchema } = require("../validators/authValidator");
 const validate = require("../middlewares/validateMiddleware");
+const authenticate = require("../middlewares/authMiddleware");
+
 /**
  * @swagger
  * /api/auth/login:
@@ -37,5 +39,24 @@ const validate = require("../middlewares/validateMiddleware");
  */
 router.post("/login",validate(loginSchema),authController.login)
 
+/**
+ * @swagger
+ * /api/auth/me:
+ *   get:
+ *     summary: Récupérer le profil de l'utilisateur connecté
+ *     tags: [Authentication]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Profil utilisateur récupéré
+ *       401:
+ *         description: Non authentifié
+ *       404:
+ *         description: Utilisateur introuvable
+ *       500:
+ *         description: Erreur serveur
+ */
+router.get("/me", authenticate, authController.getMe);
 module.exports=router
 
