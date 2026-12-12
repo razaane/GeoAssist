@@ -1,5 +1,6 @@
 const userRepository = require("../repositories/userRepository");
 const AppError = require("../utils/AppError");
+const interventionRepository = require("../repositories/interventionRepository");
 
 async function updatePosition(id, localisation) {
 
@@ -28,9 +29,20 @@ async function updateDisponibilite(id, disponible) {
         throw new AppError("Disponibilité invalide", 400);
     }
 
-    return userRepository.updateById(id, {
-        disponible
-    });
+    if (disponible === false) {
+
+        const missionActive =
+            await interventionRepository.existsMissionActive(id);
+
+        if (missionActive) {
+            throw new AppError(
+                "Vous ne pouvez pas devenir indisponible pendant une mission active",
+                409
+            );
+        }
+    }
+
+    return userRepository.updateById(id, { disponible });
 }
 
 module.exports = {
