@@ -74,43 +74,20 @@ async function updateStatut(req, res, next) {
     }
 }
 
-async function addNote(id, user, texte) {
+async function addNote(req, res, next) {
+    try {
 
-    if (!mongoose.isValidObjectId(id)) {
-        throw new AppError("Identifiant invalide", 400);
-    }
-
-    if (
-        typeof texte !== "string" ||
-        !texte.trim() ||
-        texte.trim().length > 1000
-    ) {
-        throw new AppError(
-            "La note doit contenir entre 1 et 1000 caractères",
-            400
+        const intervention = await interventionService.addNote(
+            req.params.id,
+            req.user,
+            req.body.texte
         );
+
+        return res.status(200).json(intervention);
+
+    } catch (error) {
+        next(error);
     }
-
-    const intervention = await getInterventionById(id, user);
-
-    if (intervention.statut === "terminee") {
-        throw new AppError(
-            "Cette intervention est déjà terminée",
-            409
-        );
-    }
-
-    const updated = await interventionRepository.addNote(
-        id,
-        user,
-        texte.trim()
-    );
-
-    if (!updated) {
-        throw new AppError("Impossible d'ajouter une note", 409);
-    }
-
-    return updated;
 }
 async function prendreEnCharge(req, res, next) {
     try {
