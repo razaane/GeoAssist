@@ -24,6 +24,7 @@ export default function InterventionsDisponibles() {
     const [error, setError] = useState("");
     const [searched, setSearched] = useState(false);
     const [accepting, setAccepting] = useState(null);
+    const [confirmId, setConfirmId] = useState(null);
 
     // Récupérer la position du technicien
     useEffect(() => {
@@ -38,12 +39,14 @@ export default function InterventionsDisponibles() {
 
     // Rechercher les interventions proches
     async function handleSearch(e) {
+
         e.preventDefault();
 
         setLoading(true);
         setError("");
         setInterventions([]);
         setSearched(false);
+        setConfirmId(null);
 
         try {
 
@@ -55,11 +58,8 @@ export default function InterventionsDisponibles() {
 
         } catch (err) {
 
-            console.log("Erreur backend :", err.response?.data);
-
             setError(
                 err.response?.data?.message ||
-                err.message ||
                 "Impossible de rechercher les interventions"
             );
 
@@ -71,16 +71,14 @@ export default function InterventionsDisponibles() {
     // Prendre en charge une intervention
     async function handlePriseEnCharge(id) {
 
-        if (!window.confirm("Prendre en charge cette intervention ?")) {
-            return;
-        }
-
         setAccepting(id);
         setError("");
 
         try {
 
             await prendreEnCharge(id, rayonRecherche);
+
+            setConfirmId(null);
 
             navigate(`/technicien/interventions/${id}`);
 
@@ -100,12 +98,14 @@ export default function InterventionsDisponibles() {
         <div className="nearby-page">
 
             <div className="nearby-heading">
+
                 <h1>Interventions disponibles</h1>
 
                 <p>
                     Retrouvez les interventions les plus proches
                     de votre dernière position.
                 </p>
+
             </div>
 
             {/* Formulaire de recherche */}
@@ -130,7 +130,7 @@ export default function InterventionsDisponibles() {
                         step="0.1"
                         value={rayon}
                         onChange={e => setRayon(e.target.value)}
-                        disabled={accepting !== null}
+                        disabled={loading || accepting !== null}
                         required
                     />
 
@@ -141,6 +141,7 @@ export default function InterventionsDisponibles() {
                         <Search size={18} />
 
                         {loading ? "Recherche..." : "Rechercher"}
+
                     </button>
 
                 </div>
@@ -192,6 +193,7 @@ export default function InterventionsDisponibles() {
 
             {/* Aucun résultat */}
             {searched && interventions.length === 0 && (
+
                 <div className="nearby-empty">
 
                     <Radar size={40} />
@@ -203,6 +205,7 @@ export default function InterventionsDisponibles() {
                     </p>
 
                 </div>
+
             )}
 
             {/* Liste des interventions */}
@@ -222,9 +225,11 @@ export default function InterventionsDisponibles() {
                             </span>
 
                             <span className="nearby-distance">
+
                                 <Navigation size={16} />
 
                                 {intervention.distanceKm.toFixed(2)} km
+
                             </span>
 
                         </div>
@@ -240,19 +245,62 @@ export default function InterventionsDisponibles() {
                             Secteur : {intervention.secteur}
                         </p>
 
-                        <button
-                            type="button"
-                            className="nearby-accept"
-                            disabled={accepting !== null || loading}
-                            onClick={() =>
-                                handlePriseEnCharge(intervention._id)
-                            }
-                        >
-                            {accepting === intervention._id
-                                ? "Affectation..."
-                                : "Prendre en charge"
-                            }
-                        </button>
+                        {/* Confirmation intégrée */}
+                        {confirmId === intervention._id ? (
+
+                            <div className="nearby-confirm">
+
+                                <h4>Confirmer la prise en charge ?</h4>
+
+                                <p>
+                                    Cette intervention vous sera affectée.
+                                    Vous ne pourrez pas accepter une autre
+                                    mission avant sa clôture.
+                                </p>
+
+                                <div className="nearby-confirm-actions">
+
+                                    <button
+                                        type="button"
+                                        className="nearby-cancel"
+                                        disabled={accepting !== null}
+                                        onClick={() => setConfirmId(null)}
+                                    >
+                                        Annuler
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="nearby-accept"
+                                        disabled={accepting !== null || loading}
+                                        onClick={() =>
+                                            handlePriseEnCharge(intervention._id)
+                                        }
+                                    >
+                                        {accepting === intervention._id
+                                            ? "Affectation..."
+                                            : "Confirmer"}
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        ) : (
+
+                            <button
+                                type="button"
+                                className="nearby-accept"
+                                disabled={accepting !== null || loading}
+                                onClick={() => {
+                                    setError("");
+                                    setConfirmId(intervention._id);
+                                }}
+                            >
+                                Prendre en charge
+                            </button>
+
+                        )}
 
                     </article>
 

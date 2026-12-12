@@ -167,3 +167,78 @@
 .legend-dot.green {
     background: #16a34a;
 }
+
+.nearby-accept {
+    width: 100%;
+    padding: 12px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.nearby-accept:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+.nearby-accept:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.nearby-confirm {
+    margin-top: 16px;
+    padding: 14px;
+    background: #0b1120;
+    border: 1px solid #334155;
+    border-radius: 10px;
+}
+
+.nearby-confirm h4 {
+    margin: 0 0 10px;
+    color: #f1f5f9;
+    font-size: 15px;
+}
+
+.nearby-confirm p {
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 14px;
+}
+
+.nearby-confirm-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.nearby-confirm-actions button {
+    flex: 1;
+    width: auto;
+    margin: 0;
+    padding: 10px;
+    font-size: 13px;
+}
+
+.nearby-cancel {
+    background: #22324a;
+    color: #f1f5f9;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.nearby-cancel:hover:not(:disabled) {
+    background: #334155;
+}
+
+.nearby-cancel:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.nearby-grid {
+    align-items: start;
+}
