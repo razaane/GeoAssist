@@ -197,5 +197,6 @@ module.exports = {
     existsMissionActive,
     findProches,
     updateStatut,
-    prendreEnCharge
+    prendreEnCharge,
+    addNote
 };
