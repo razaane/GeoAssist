@@ -1,15 +1,15 @@
 const Intervention = require("../models/Intervention");
 
 async function existsBySiteId(siteId) {
-    return Intervention.exists({ siteId });
+    return await Intervention.exists({ siteId });
 }
 
 async function create(data) {
-    return Intervention.create(data);
+    return await Intervention.create(data);
 }
 
 async function findAll(filters) {
-    return Intervention.find(filters)
+    return await Intervention.find(filters)
         .populate("siteId", "nom adresse")
         .populate("secteurId", "code libelle")
         .populate("technicienId", "name")
@@ -17,7 +17,7 @@ async function findAll(filters) {
 }
 
 async function findOne(filters) {
-    return Intervention.findOne(filters)
+    return await Intervention.findOne(filters)
         .populate("siteId", "nom adresse")
         .populate("secteurId", "code libelle")
         .populate("technicienId", "name")
@@ -26,7 +26,7 @@ async function findOne(filters) {
 }
 
 async function existsMissionActive(technicienId) {
-    return Intervention.exists({
+    return await Intervention.exists({
         technicienId,
         statut: {
             $in: ["affectee", "en_cours"]
@@ -35,7 +35,7 @@ async function existsMissionActive(technicienId) {
 }
 
 async function findProches(location, rayon) {
-    return Intervention.aggregate([
+    return await Intervention.aggregate([
         {
             $geoNear: {
                 near: location,
@@ -101,7 +101,7 @@ async function updateStatut(id, technicienId, ancienStatut, nouveauStatut) {
         data.dateCloture = date;
     }
 
-    return Intervention.findOneAndUpdate(
+    return await Intervention.findOneAndUpdate(
         {
             _id: id,
             technicienId,
@@ -138,7 +138,7 @@ async function addNote(id, user, texte) {
         filtre.technicienId = user.id;
     }
 
-    return Intervention.findOneAndUpdate(
+    return await Intervention.findOneAndUpdate(
         filtre,
         {
             $push: {
@@ -155,7 +155,7 @@ async function addNote(id, user, texte) {
 
 async function prendreEnCharge(id, technicienId, location, rayon) {
 
-    return Intervention.findOneAndUpdate(
+    return await Intervention.findOneAndUpdate(
         {
             _id: id,
             statut: "a_prendre_en_charge",

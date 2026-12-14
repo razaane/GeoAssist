@@ -1,29 +1,23 @@
 const Site = require("../models/Site");
 
 async function findByClientId(clientId) {
-    return Site.find({ clientId })
+    return await Site.find({ clientId })
         .populate("secteurId", "code libelle actif");
 }
 
 async function findByIdAndClientId(id, clientId) {
-    return Site.findOne({
-        _id: id,
-        clientId
-    });
+    return await Site.findOne({_id: id,clientId});
 }
 
 async function create(data) {
-    return Site.create(data);
+    return await Site.create(data);
 }
 
 async function update(id, clientId, data) {
-    return Site.findOneAndUpdate(
+    return await Site.findOneAndUpdate(
         { _id: id, clientId },
         { $set: data },
-        {
-            new: true,
-            runValidators: true
-        }
+        {new: true,runValidators: true}
     ).populate("secteurId", "code libelle actif");
 }
 

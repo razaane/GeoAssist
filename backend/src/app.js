@@ -1,10 +1,12 @@
 const express = require("express");
 const cors = require("cors");
 
+const app = express();
+
+app.use(cors());
+app.use(express.json());
 const swaggerUi = require("swagger-ui-express");
 const swaggerSpec = require("./config/swagger");
-
-const app = express();
 
 const authRoutes =require("./routes/authRoutes")
 const secteurRoutes = require("./routes/secteurRoutes");
@@ -13,11 +15,6 @@ const interventionRoutes = require("./routes/interventionRoutes");
 const technicienRoutes = require("./routes/technicienRoutes");
 const errorMiddleware = require("./middlewares/errorMiddleware");
 const statistiqueRoutes = require("./routes/statistiqueRoutes");
-
-
-// Middlewares
-app.use(cors());
-app.use(express.json());
 
 // Swagger
 app.use(

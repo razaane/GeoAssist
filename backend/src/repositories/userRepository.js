@@ -1,22 +1,27 @@
-const User =require("../models/User")
+const User = require("../models/User");
 
-async function findByEmail(email){
-    return User.findOne({email})
+async function findByEmail(email) {
+    const user = await User.findOne({ email });
+    return user;
 }
 
 async function findById(id) {
-    return User.findById(id);
+    const user = await User.findById(id);
+    return user;
 }
 
 async function updateById(id, data) {
-    return User.findByIdAndUpdate(
+    const user = await User.findByIdAndUpdate(
         id,
         { $set: data },
         { new: true, runValidators: true }
     ).select("-motPass");
+
+    return user;
 }
-module.exports= {
-    findByEmail ,
+
+module.exports = {
+    findByEmail,
     findById,
     updateById
-}
+};

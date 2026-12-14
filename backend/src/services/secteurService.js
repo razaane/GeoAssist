@@ -1,7 +1,8 @@
 const secteurRepository = require("../repositories/secteurRepository");
 
 async function getSecteursActifs() {
-    return secteurRepository.findAllActifs();
+    const secteurs = await secteurRepository.findAllActifs({actif: true });
+    return secteurs;
 }
 
 module.exports = { getSecteursActifs };

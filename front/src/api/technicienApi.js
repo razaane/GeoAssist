@@ -7,7 +7,6 @@ export async function updatePosition(coordinates) {
             coordinates
         }
     });
-
     return response.data;
 }
 
@@ -16,7 +15,6 @@ export async function updateDisponibilite(disponible) {
         "/techniciens/me/disponibilite",
         { disponible }
     );
-
     return response.data;
 }
 

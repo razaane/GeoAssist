@@ -1,24 +1,11 @@
-import {
-    MapContainer,
-    TileLayer,
-    Marker,
-    Popup,
-    useMapEvents
-} from "react-leaflet";
-
+import { MapContainer, TileLayer, Marker, Popup, useMapEvents} from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
-const icon = L.icon({
-    iconUrl: markerIcon,
-    shadowUrl: markerShadow,
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34]
-});
+const icon = L.icon({ iconUrl: markerIcon, shadowUrl: markerShadow,
+    iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34]});
 //ecoute ela lclick et nous donne latitude et longtitude au formulaire auth avec LEAFLET
 function MapClick({ onSelect }) {
     useMapEvents({
@@ -29,11 +16,8 @@ function MapClick({ onSelect }) {
     return null;
 }
 
-export default function SiteMap({
-    sites = [],
-    coordinates,
-    onSelect
-}) {
+export default function SiteMap({sites = [],coordinates,onSelect}){
+    
     const center = coordinates?.length === 2
         ? [coordinates[1], coordinates[0]]
         : [31.6295, -7.9811];
@@ -50,10 +34,8 @@ export default function SiteMap({
             />
 
             {sites.map(site => (
-                <Marker
-                    key={site._id}
-                    icon={icon}
-                    position={[
+                <Marker key={site._id} icon={icon} position={
+                    [
                         site.localisation.coordinates[1],
                         site.localisation.coordinates[0]
                     ]}

@@ -67,12 +67,7 @@ async function getInterventions(user, query) {
     }
 
     if (query.statut) {
-        const statuts = [
-            "a_prendre_en_charge",
-            "affectee",
-            "en_cours",
-            "terminee"
-        ];
+        const statuts = [ "a_prendre_en_charge", "affectee", "en_cours", "terminee"];
 
         if (!statuts.includes(query.statut)) {
             throw new AppError("Statut invalide", 400);

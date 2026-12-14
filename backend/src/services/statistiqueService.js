@@ -5,47 +5,25 @@ async function getStatistiquesSecteurs(clientId, query) {
 
     const { dateDebut, dateFin } = query;
 
-    function parseDate(value, finJournee = false) {
+    const debut = dateDebut ? new Date(dateDebut) : null;
+    const fin = dateFin ? new Date(dateFin) : null;
 
-        if (value === undefined) return null;
-
-        if (
-            typeof value !== "string" ||
-            !/^\d{4}-\d{2}-\d{2}$/.test(value)
-        ) {
-            throw new AppError("Date invalide", 400);
-        }
-
-        const date = new Date(`${value}T00:00:00.000Z`);
-
-        if (
-            Number.isNaN(date.getTime()) ||
-            date.toISOString().slice(0, 10) !== value
-        ) {
-            throw new AppError("Date invalide", 400);
-        }
-
-        if (finJournee) {
-            date.setUTCHours(23, 59, 59, 999);
-        }
-
-        return date;
+    if (fin) {
+        fin.setUTCHours(23, 59, 59, 999);
     }
 
-    const debut = parseDate(dateDebut);
-    const fin = parseDate(dateFin, true);
+    if ((debut && isNaN(debut.getTime())) ||
+        (fin && isNaN(fin.getTime()))) {
+        throw new AppError("Date invalide", 400);
+    }
 
     if (debut && fin && debut > fin) {
         throw new AppError("Période invalide", 400);
     }
 
-    return statistiqueRepository.getStatistiquesSecteurs(
-        clientId,
-        debut,
-        fin
+    return await statistiqueRepository.getStatistiquesSecteurs(
+        clientId, debut, fin
     );
 }
 
-module.exports = {
-    getStatistiquesSecteurs
-};
+module.exports = { getStatistiquesSecteurs };

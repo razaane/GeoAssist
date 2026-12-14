@@ -2,12 +2,8 @@ import { useState } from "react";
 import SiteMap from "./SiteMap";
 import { createSite, updateSite } from "../../api/siteApi";
 
-export default function SiteForm({
-    site,
-    secteurs,
-    onSuccess,
-    onCancel
-}) {
+export default function SiteForm({site,secteurs,onSuccess,onCancel}){
+
     const [nom, setNom] = useState(site?.nom || "");
     const [adresse, setAdresse] = useState(site?.adresse || "");
 
@@ -32,15 +28,7 @@ export default function SiteForm({
             return;
         }
 
-        const data = {
-            nom,
-            adresse,
-            secteurId,
-            localisation: {
-                type: "Point",
-                coordinates
-            }
-        };
+        const data = { nom, adresse, secteurId, localisation: {type: "Point",coordinates}};
 
         setLoading(true);
 

@@ -17,55 +17,29 @@ import MissionDetail from "./pages/technicien/MissionDetail";
 function App() {
     return (
         <Routes>
-
             {/* Route publique */}
             <Route path="/login" element={<Login />} />
 
             {/* Espace client */}
             <Route element={<ProtectedRoute role="client" />}>
-
                 <Route path="/client" element={<ClientLayout />}>
-
                     <Route index element={<ClientDashboard />} />
-
                     <Route path="sites" element={<Sites />} />
-
                     <Route path="signalement" element={<Signalement />} />
-
                     <Route path="interventions" element={<Interventions />} />
-
                     <Route path="interventions/:id" element={<InterventionDetail />} />
-
                     <Route path="*" element={<Navigate to="/client" replace />} />
-
                 </Route>
-
             </Route>
 
             {/* Espace technicien */}
             <Route element={<ProtectedRoute role="technicien" />}>
-
                 <Route path="/technicien" element={<TechnicienLayout />}>
-
                     <Route index element={<TechnicienDashboard />} />
-
-                    <Route
-                        path="disponibles"
-                        element={<InterventionsDisponibles />}
-                    />
-
-                    <Route
-                        path="interventions"
-                        element={<MesInterventions />}
-                    />
-
-                    <Route
-                        path="interventions/:id"
-                        element={<MissionDetail />}
-                    />
-
+                    <Route path="disponibles" element={<InterventionsDisponibles />}/>
+                    <Route path="interventions" element={<MesInterventions />}/>
+                    <Route path="interventions/:id" element={<MissionDetail />}/>
                 </Route>
-
             </Route>
 
             {/* Route inconnue */}

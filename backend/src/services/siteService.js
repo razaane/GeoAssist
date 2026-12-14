@@ -84,14 +84,10 @@ async function updateSite(id, clientId, data) {
     }
 
     if (secteurChanged) {
-        const secteur = await secteurRepository.findActifById(
-            data.secteurId
-        );
-
+        const secteur = await secteurRepository.findActifById(data.secteurId);
         if (!secteur) {
             throw new AppError("Secteur inexistant ou inactif", 400);
         }
-
         changes.secteurId = data.secteurId;
     }
 
